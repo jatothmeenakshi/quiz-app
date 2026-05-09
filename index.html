@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSE Quiz App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        /* HOME SCREEN */
+        .home-screen {
+            text-align: center;
+        }
+
+        .home-screen h1 {
+            font-size: 36px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .home-screen p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .category-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .category-card:hover {
+            transform: scale(1.05);
+        }
+
+        .category-card .emoji {
+            font-size: 30px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        /* QUIZ SCREEN */
+        .quiz-screen {
+            display: none;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .question-count {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .timer {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .timer.warning {
+            background: #ff6b6b;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            margin-bottom: 25px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .question {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            color: #333;
+            transition: all 0.2s;
+            background: white;
+            text-align: left;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .option.correct {
+            border-color: #51cf66;
+            background: #d3f9d8;
+            color: #2f9e44;
+        }
+
+        .option.wrong {
+            border-color: #ff6b6b;
+            background: #ffe3e3;
+            color: #c92a2a;
+        }
+
+        /* RESULT SCREEN */
+        .result-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            color: white;
+        }
+
+        .score-number {
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .score-total {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+
+        .result-message {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .result-subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .category-title {
+            font-size: 14px;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- HOME SCREEN -->
+        <div class="home-screen" id="homeScreen">
+            <h1>🎯 CSE Quiz App</h1>
+            <p>Test your Computer Science knowledge!</p>
+
+            <div class="category-grid">
+                <button class="category-card"
+                        onclick="startQuiz('python')">
+                    <span class="emoji">🐍</span>
+                    Python
+                </button>
+                <button class="category-card"
+                        onclick="startQuiz('ml')">
+                    <span class="emoji">🤖</span>
+                    Machine Learning
+                </button>
+                <button class="category-card"
+                        onclick="startQuiz('dsa')">
+                    <span class="emoji">📊</span>
+                    DSA
+                </button>
+                <button class="category-card"
+                        onclick="startQuiz('webdev')">
+                    <span class="emoji">🌐</span>
+                    Web Dev
+                </button>
+            </div>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div class="quiz-screen" id="quizScreen">
+            <div class="quiz-header">
+                <span class="question-count" id="questionCount"></span>
+                <span class="timer" id="timer">⏱️ 15s</span>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="category-title" id="categoryTitle"></div>
+            <div class="question" id="question"></div>
+
+            <div class="options" id="options"></div>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div class="result-screen" id="resultScreen">
+            <div class="score-circle">
+                <div class="score-number" id="scoreNumber"></div>
+                <div class="score-total" id="scoreTotal"></div>
+            </div>
+
+            <div class="result-message" id="resultMessage"></div>
+            <div class="result-subtitle" id="resultSubtitle"></div>
+
+            <div class="result-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="correctCount"></div>
+                    <div class="stat-label">Correct</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="wrongCount"></div>
+                    <div class="stat-label">Wrong</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="timeTaken"></div>
+                    <div class="stat-label">Avg Time</div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="goHome()">
+                🏠 Play Again
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = {
+            python: [
+                {
+                    q: "What is the output of print(type([]))?",
+                    options: ["<class 'list'>", "<class 'array'>",
+                              "<class 'tuple'>", "<class 'dict'>"],
+                    answer: 0
+                },
+                {
+                    q: "Which keyword is used to define a function in Python?",
+                    options: ["function", "def", "fun", "define"],
+                    answer: 1
+                },
+                {
+                    q: "What does len() function do?",
+                    options: ["Returns last element", "Returns length",
+                              "Returns first element", "Deletes element"],
+                    answer: 1
+                },
+                {
+                    q: "What is the correct way to create a dictionary?",
+                    options: ["d = []", "d = ()", "d = {}", "d = <>"],
+                    answer: 2
+                },
+                {
+                    q: "Which of these is used for comments in Python?",
+                    options: ["//", "/* */", "#", "<!---->"],
+                    answer: 2
+                }
+            ],
+            ml: [
+                {
+                    q: "What does ML stand for?",
+                    options: ["Multiple Learning", "Machine Learning",
+                              "Model Learning", "Meta Learning"],
+                    answer: 1
+                },
+                {
+                    q: "Which algorithm did we use in the Diabetes project?",
+                    options: ["KNN", "SVM",
+                              "Random Forest", "Neural Network"],
+                    answer: 2
+                },
+                {
+                    q: "What is the purpose of train_test_split?",
+                    options: ["To clean data",
+                              "To split data for training and testing",
+                              "To normalize data", "To remove duplicates"],
+                    answer: 1
+                },
+                {
+                    q: "Which metric did we use to evaluate our diabetes model?",
+                    options: ["Precision", "Recall", "F1 Score", "Accuracy"],
+                    answer: 3
+                },
+                {
+                    q: "What does higher accuracy mean?",
+                    options: ["Model is slower",
+                              "Model makes more correct predictions",
+                              "Model uses more data",
+                              "Model has more features"],
+                    answer: 1
+                }
+            ],
+            dsa: [
+                {
+                    q: "What is the time complexity of binary search?",
+                    options: ["O(n)", "O(n²)", "O(log n)", "O(1)"],
+                    answer: 2
+                },
+                {
+                    q: "Which data structure works on LIFO principle?",
+                    options: ["Queue", "Stack", "Array", "Tree"],
+                    answer: 1
+                },
+                {
+                    q: "What does FIFO stand for?",
+                    options: ["First In First Out", "Fast In Fast Out",
+                              "First In Fast Out", "Fast In First Out"],
+                    answer: 0
+                },
+                {
+                    q: "Which sorting algorithm has best average case O(n log n)?",
+                    options: ["Bubble Sort", "Selection Sort",
+                              "Quick Sort", "Insertion Sort"],
+                    answer: 2
+                },
+                {
+                    q: "What is an array index in Python?",
+                    options: ["Starts from 1", "Starts from 0",
+                              "Starts from -1", "Starts from 10"],
+                    answer: 1
+                }
+            ],
+            webdev: [
+                {
+                    q: "What does HTML stand for?",
+                    options: ["Hyper Text Markup Language",
+                              "High Tech Modern Language",
+                              "Hyper Transfer Markup Language",
+                              "Home Tool Markup Language"],
+                    answer: 0
+                },
+                {
+                    q: "Which language makes websites interactive?",
+                    options: ["HTML", "CSS",
+                              "JavaScript", "Python"],
+                    answer: 2
+                },
+                {
+                    q: "What does CSS stand for?",
+                    options: ["Computer Style Sheets",
+                              "Cascading Style Sheets",
+                              "Creative Style Sheets",
+                              "Colorful Style Sheets"],
+                    answer: 1
+                },
+                {
+                    q: "Which tag is used for the largest heading in HTML?",
+                    options: ["<h6>", "<h3>", "<head>", "<h1>"],
+                    answer: 3
+                },
+                {
+                    q: "What does API stand for?",
+                    options: ["Application Programming Interface",
+                              "Applied Program Integration",
+                              "Application Process Interface",
+                              "Applied Programming Integration"],
+                    answer: 0
+                }
+            ]
+        };
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let timer;
+        let timeLeft = 15;
+        let totalTime = 0;
+        let answered = false;
+        let currentCategory = "";
+
+        function startQuiz(category) {
+            currentCategory = category;
+            currentQuestions = questions[category];
+            currentIndex = 0;
+            score = 0;
+            totalTime = 0;
+
+            const titles = {
+                python: "🐍 Python Quiz",
+                ml: "🤖 Machine Learning Quiz",
+                dsa: "📊 DSA Quiz",
+                webdev: "🌐 Web Dev Quiz"
+            };
+
+            document.getElementById("homeScreen").style.display = "none";
+            document.getElementById("quizScreen").style.display = "block";
+            document.getElementById("categoryTitle").textContent = titles[category];
+
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            timeLeft = 15;
+
+            const q = currentQuestions[currentIndex];
+            const total = currentQuestions.length;
+
+            document.getElementById("questionCount").textContent =
+                `Question ${currentIndex + 1} of ${total}`;
+            document.getElementById("progressFill").style.width =
+                `${((currentIndex) / total) * 100}%`;
+            document.getElementById("question").textContent = q.q;
+
+            const optionsDiv = document.getElementById("options");
+            optionsDiv.innerHTML = "";
+
+            q.options.forEach((option, index) => {
+                const btn = document.createElement("button");
+                btn.className = "option";
+                btn.textContent = option;
+                btn.onclick = () => selectAnswer(index);
+                optionsDiv.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            updateTimerDisplay();
+
+            timer = setInterval(() => {
+                timeLeft--;
+                totalTime++;
+                updateTimerDisplay();
+
+                if (timeLeft <= 5) {
+                    document.getElementById("timer").classList.add("warning");
+                } else {
+                    document.getElementById("timer").classList.remove("warning");
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    if (!answered) {
+                        showCorrectAnswer();
+                        setTimeout(nextQuestion, 1500);
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById("timer").textContent = `⏱️ ${timeLeft}s`;
+        }
+
+        function selectAnswer(index) {
+            if (answered) return;
+            answered = true;
+            clearInterval(timer);
+            totalTime += (15 - timeLeft);
+
+            const correct = currentQuestions[currentIndex].answer;
+            const options = document.querySelectorAll(".option");
+
+            if (index === correct) {
+                score++;
+                options[index].classList.add("correct");
+            } else {
+                options[index].classList.add("wrong");
+                options[correct].classList.add("correct");
+            }
+
+            setTimeout(nextQuestion, 1500);
+        }
+
+        function showCorrectAnswer() {
+            const correct = currentQuestions[currentIndex].answer;
+            const options = document.querySelectorAll(".option");
+            options[correct].classList.add("correct");
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            clearInterval(timer);
+            const total = currentQuestions.length;
+            const percentage = (score / total) * 100;
+
+            document.getElementById("quizScreen").style.display = "none";
+            document.getElementById("resultScreen").style.display = "block";
+
+            document.getElementById("scoreNumber").textContent = score;
+            document.getElementById("scoreTotal").textContent = `out of ${total}`;
+            document.getElementById("correctCount").textContent = score;
+            document.getElementById("wrongCount").textContent = total - score;
+            document.getElementById("timeTaken").textContent =
+                Math.round(totalTime / total) + "s";
+
+            let message, subtitle;
+            if (percentage === 100) {
+                message = "🏆 Perfect Score!";
+                subtitle = "Outstanding! You are a CSE genius!";
+            } else if (percentage >= 80) {
+                message = "🎉 Excellent!";
+                subtitle = "Great job! Keep it up!";
+            } else if (percentage >= 60) {
+                message = "👍 Good Job!";
+                subtitle = "Good effort! Practice more!";
+            } else {
+                message = "💪 Keep Practicing!";
+                subtitle = "Don't give up! Try again!";
+            }
+
+            document.getElementById("resultMessage").textContent = message;
+            document.getElementById("resultSubtitle").textContent = subtitle;
+        }
+
+        function goHome() {
+            document.getElementById("resultScreen").style.display = "none";
+            document.getElementById("homeScreen").style.display = "block";
+        }
+    </script>
+</body>
+</html>
